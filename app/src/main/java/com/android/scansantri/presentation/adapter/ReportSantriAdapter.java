@@ -3,6 +3,7 @@ package com.android.scansantri.presentation.adapter;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -66,7 +67,7 @@ public class ReportSantriAdapter extends ArrayAdapter {
 
             return bitmap;
         } catch (WriterException e) {
-            e.printStackTrace();
+            Log.w("ReportSantriAdapter", "Terjadi kesalahan: " + e.getClass().getSimpleName());
             return null;
         }
     }

@@ -1,5 +1,6 @@
 package com.android.scansantri.presentation.scan;
 
+import android.util.Log;
 import static com.android.scansantri.helper.SantriDataFilterHelper.findSantriDataByNis;
 
 import android.Manifest;
@@ -136,7 +137,7 @@ public class ScanActivity extends AppCompatActivity {
                     }
 
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    Log.w("ScanActivity", "Terjadi kesalahan: " + e.getClass().getSimpleName());
                 }
 
 

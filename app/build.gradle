@@ -59,6 +59,11 @@ dependencies {
     implementation 'com.github.HendrixString:Android-PdfMyXml:1.0.8'
 
 }
-dependencyLocking {
-    lockAllConfigurations()
+// Kunci versi semua library milik aplikasi. Konfigurasi "_internal-*" adalah
+// alat uji internal Android Gradle Plugin (berjalan di laptop, tidak masuk APK),
+// jadi tidak dikunci agar lockfile hanya berisi dependensi aplikasi.
+configurations.configureEach { configuration ->
+    if (!configuration.name.startsWith("_internal")) {
+        configuration.resolutionStrategy.activateDependencyLocking()
+    }
 }

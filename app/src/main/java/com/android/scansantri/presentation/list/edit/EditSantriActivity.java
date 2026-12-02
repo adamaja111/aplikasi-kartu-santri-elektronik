@@ -1,5 +1,6 @@
 package com.android.scansantri.presentation.list.edit;
 
+import android.util.Log;
 import static com.android.scansantri.helper.SantriDataFilterHelper.filterAchievementBySantri;
 import static com.android.scansantri.helper.SantriDataFilterHelper.filterHealthRecordsBySantri;
 import static com.android.scansantri.helper.SantriDataFilterHelper.filterOrganizationBySantri;
@@ -532,7 +533,7 @@ public class EditSantriActivity extends AppCompatActivity {
                     calendar.setTime(date);
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.w("EditSantriActivity", "Terjadi kesalahan: " + e.getClass().getSimpleName());
             }
         }
 
@@ -565,7 +566,7 @@ public class EditSantriActivity extends AppCompatActivity {
                     calendar.setTime(date);
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.w("EditSantriActivity", "Terjadi kesalahan: " + e.getClass().getSimpleName());
             }
         }
 

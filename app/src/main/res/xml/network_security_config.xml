@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Semua koneksi wajib HTTPS (tanpa HTTP polos) dan hanya mempercayai
+   sertifikat CA bawaan sistem Android. Sertifikat yang dipasang pengguna
+   tidak dipercaya, sehingga lalu lintas data santri ke Firebase tidak bisa
+   disadap lewat sertifikat palsu (man-in-the-middle).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

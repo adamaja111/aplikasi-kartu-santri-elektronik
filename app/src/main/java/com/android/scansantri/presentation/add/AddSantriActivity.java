@@ -1,5 +1,6 @@
 package com.android.scansantri.presentation.add;
 
+import android.util.Log;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.DialogInterface;
@@ -455,7 +456,7 @@ public class AddSantriActivity extends AppCompatActivity {
                     calendar.setTime(date);
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.w("AddSantriActivity", "Terjadi kesalahan: " + e.getClass().getSimpleName());
             }
         }
 
@@ -488,7 +489,7 @@ public class AddSantriActivity extends AppCompatActivity {
                     calendar.setTime(date);
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.w("AddSantriActivity", "Terjadi kesalahan: " + e.getClass().getSimpleName());
             }
         }
 
@@ -1150,7 +1151,7 @@ public class AddSantriActivity extends AppCompatActivity {
 
             return file.getAbsolutePath();
         } catch (WriterException | IOException e) {
-            e.printStackTrace();
+            Log.w("AddSantriActivity", "Terjadi kesalahan: " + e.getClass().getSimpleName());
             return "";
         }
     }
