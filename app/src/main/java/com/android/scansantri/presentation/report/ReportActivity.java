@@ -2,10 +2,8 @@ package com.android.scansantri.presentation.report;
 
 import android.content.DialogInterface;
 import android.content.res.Resources;
-import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.util.Log;
 import android.view.View;
 import android.widget.ListView;
@@ -22,6 +20,7 @@ import com.android.scansantri.R;
 import com.android.scansantri.data.model.BackupData;
 import com.android.scansantri.data.model.SantriData;
 import com.android.scansantri.databinding.ActivityReportBinding;
+import com.android.scansantri.helper.PdfFileHelper;
 import com.android.scansantri.presentation.LoadingDialog;
 import com.android.scansantri.presentation.adapter.ReportSantriAdapter;
 import com.android.scansantri.presentation.adapter.ReportSantriSelectionAdapter;
@@ -46,6 +45,26 @@ public class ReportActivity extends AppCompatActivity {
     private ReportSantriSelectionAdapter adapter;
     private List<SantriData> allSantriList = new ArrayList<>();
     private boolean canClick = true;
+    private File pendingPdfFile;
+
+    private final ActivityResultLauncher<String> savePdfLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/pdf"),
+            uri -> {
+                File source = pendingPdfFile;
+                pendingPdfFile = null;
+                if (source == null) {
+                    return;
+                }
+                if (uri == null) {
+                    PdfFileHelper.deleteQuietly(source);
+                    Toast.makeText(this, "Penyimpanan PDF dibatalkan", Toast.LENGTH_SHORT).show();
+                } else if (PdfFileHelper.copyToUri(this, source, uri)) {
+                    Toast.makeText(this, "PDF berhasil disimpan", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Gagal menyimpan PDF", Toast.LENGTH_SHORT).show();
+                }
+            }
+    );
 
     private final ActivityResultLauncher<String> exportLauncher = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("application/json"),
@@ -129,7 +148,7 @@ public class ReportActivity extends AppCompatActivity {
         doc.setOrientation(PdfDocument.A4_MODE.PORTRAIT);
         doc.setRenderWidth(widthPx);
         doc.setRenderHeight(heightPx);
-        doc.setSaveDirectory(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS));
+        doc.setSaveDirectory(PdfFileHelper.getTempPdfDir(this));
         doc.setFileName("LaporanQR_" + System.currentTimeMillis());
         doc.setInflateOnMainThread(true);
 
@@ -157,8 +176,8 @@ public class ReportActivity extends AppCompatActivity {
             public void onComplete(File file) {
                 canClick = true;
                 loadingDialog.dismissDialog();
-                MediaScannerConnection.scanFile(ReportActivity.this, new String[]{file.getAbsolutePath()}, null, null);
-                Toast.makeText(ReportActivity.this, "PDF Berhasil dibuat di folder Download", Toast.LENGTH_SHORT).show();
+                pendingPdfFile = file;
+                savePdfLauncher.launch(file.getName());
             }
 
             @Override

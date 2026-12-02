@@ -14,10 +14,8 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -25,6 +23,8 @@ import android.view.WindowManager;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -52,6 +52,7 @@ import com.android.scansantri.data.model.Violation;
 import com.android.scansantri.databinding.ActivityListSantriBinding;
 import com.android.scansantri.databinding.DialogQrZoomBinding;
 import com.android.scansantri.databinding.DialogSantriDetailBinding;
+import com.android.scansantri.helper.PdfFileHelper;
 import com.android.scansantri.helper.SantriPDFGenerator;
 import com.android.scansantri.presentation.LoadingDialog;
 import com.android.scansantri.presentation.MainActivity;
@@ -98,6 +99,26 @@ public class ListSantriActivity extends AppCompatActivity {
     private Boolean isOpened = false;
     private List<SantriData> listSemuaSantri = Collections.emptyList();
     private Boolean canClick = true;
+    private File pendingPdfFile;
+
+    private final ActivityResultLauncher<String> savePdfLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/pdf"),
+            uri -> {
+                File source = pendingPdfFile;
+                pendingPdfFile = null;
+                if (source == null) {
+                    return;
+                }
+                if (uri == null) {
+                    PdfFileHelper.deleteQuietly(source);
+                    Toast.makeText(ListSantriActivity.this, "Penyimpanan PDF dibatalkan", Toast.LENGTH_SHORT).show();
+                } else if (PdfFileHelper.copyToUri(ListSantriActivity.this, source, uri)) {
+                    Toast.makeText(ListSantriActivity.this, "PDF berhasil disimpan", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(ListSantriActivity.this, "Gagal menyimpan PDF", Toast.LENGTH_SHORT).show();
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -243,7 +264,7 @@ public class ListSantriActivity extends AppCompatActivity {
         doc.setOrientation(PdfDocument.A4_MODE.PORTRAIT);
         doc.setProgressTitle(R.string.generating);
         doc.setProgressMessage(R.string.generating_pdf);
-        doc.setSaveDirectory(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS));
+        doc.setSaveDirectory(PdfFileHelper.getTempPdfDir(ListSantriActivity.this));
         doc.setInflateOnMainThread(true);
 
         doc.setListener(new PdfDocument.Callback() {
@@ -251,10 +272,8 @@ public class ListSantriActivity extends AppCompatActivity {
             public void onComplete(File file) {
                 canClick = true;
                 loadingDialog.dismissDialog();
-                MediaScannerConnection.scanFile(ListSantriActivity.this, new String[]{file.getAbsolutePath()}, null, null);
-
-                Log.i(PdfDocument.TAG_PDF_MY_XML, "Complete");
-                Toast.makeText(ListSantriActivity.this, "Sukses tersimpan pada " + file.getAbsolutePath(), Toast.LENGTH_SHORT).show();
+                pendingPdfFile = file;
+                savePdfLauncher.launch(file.getName());
             }
 
             @Override
